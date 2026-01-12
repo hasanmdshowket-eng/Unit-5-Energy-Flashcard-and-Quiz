@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Master | Grade 8 Science</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Typography Requirement */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* Vivid Background Animation */
+        .cosmic-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #4c1d95);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Flashcard 3D Flip Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            color: #1e293b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            transform: rotateY(180deg);
+            border: 2px solid #6366f1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.5); 
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Quiz Answer Buttons */
+        .answer-btn {
+            transition: all 0.2s ease;
+            font-family: 'Times New Roman', Times, serif; /* Enforce font */
+        }
+        .answer-btn:hover:not(:disabled) {
+            transform: translateX(5px);
+            background-color: rgba(255,255,255,0.2);
+        }
+        .answer-btn.correct {
+            background-color: #22c55e !important; /* Green */
+            color: white !important;
+            border-color: #22c55e !important;
+        }
+        .answer-btn.wrong {
+            background-color: #ef4444 !important; /* Red */
+            color: white !important;
+            border-color: #ef4444 !important;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="cosmic-bg min-h-screen text-slate-100 overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="w-full glass-panel sticky top-0 z-50 px-6 py-4 flex justify-between items-center mb-8">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
+                <i class="fa-solid fa-atom text-white text-xl animate-spin-slow" style="animation-duration: 10s;"></i>
+            </div>
+            <h1 class="text-2xl font-bold tracking-wide" style="text-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+                Energy<span class="text-yellow-400">Master</span>
+            </h1>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="switchMode('home')" class="hover:text-yellow-300 transition-colors"><i class="fa-solid fa-house"></i> Home</button>
+            <button onclick="switchMode('help')" class="hover:text-yellow-300 transition-colors"><i class="fa-solid fa-circle-info"></i> Info</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main id="app-container" class="max-w-4xl mx-auto px-4 pb-12 flex flex-col items-center justify-center min-h-[70vh]">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-slate-400 text-sm">
+        <p>Grade 8 Science • M2 Curriculum • Built for Excellence</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA SOURCE (Parsed from CSV) ---
+        const flashcards = [
+            { q: "What is the definition of energy?", a: "Energy is the ability of an object to do work." },
+            { q: "What is the SI unit for energy?", a: "The SI unit for energy is the joule (J)." },
+            { q: "Energy is a _____ quantity, meaning it has magnitude but no direction.", a: "scalar" },
+            { q: "What fundamental principle describes what happens to energy in a closed system?", a: "The Law of Conservation of Energy states that energy cannot be created or destroyed, only converted from one form to another." },
+            { q: "What is mechanical energy?", a: "Mechanical energy is the energy stored in an object due to its motion or position, and it is the sum of potential and kinetic energy." },
+            { q: "What are the two primary types of mechanical energy?", a: "Potential energy and kinetic energy." },
+            { q: "Define potential energy ($E_p$).", a: "Potential energy is the energy stored in an object due to its position relative to other objects or its state." },
+            { q: "Define kinetic energy ($E_k$).", a: "Kinetic energy is the energy stored in an object due to its motion." },
+            { q: "What energy transformation occurs in solar cells?", a: "Solar cells convert solar energy into electrical energy." },
+            { q: "What energy transformation occurs in the human body for muscle movement?", a: "The human body converts chemical energy stored in food into mechanical energy." },
+            { q: "What energy transformation occurs in a car engine to move the car?", a: "A car engine converts chemical energy in fuel into mechanical energy." },
+            { q: "A hammer held in a raised position has what type of energy?", a: "Gravitational Potential Energy." },
+            { q: "When a hammer strikes a nail, its potential energy is converted into what?", a: "Kinetic energy as it is released to drive a pile into the ground." },
+            { q: "Describe the energy transformation in a windmill.", a: "Kinetic energy from the moving air (wind) is converted into mechanical energy by the rotating blades, which then generates electrical energy." },
+            { q: "How does a wrecking ball use energy to demolish a building?", a: "It stores gravitational potential energy when raised, which converts to kinetic energy as it swings, applying a force to demolish the building upon impact." },
+            { q: "What primary energy transformation allows a person to ride a bicycle?", a: "Chemical energy from food is converted into mechanical energy to paddle the bicycle." },
+            { q: "How does a bowling ball knock over pins?", a: "The kinetic energy of the rolling ball is transferred to the pins, doing work on them and causing them to be displaced." },
+            { q: "When you push down on a trampoline, your kinetic energy is converted into what form of energy?", a: "Elastic potential energy in the springs." },
+            { q: "As the springs of a trampoline return to their original shape, elastic potential energy is converted into _____ energy.", a: "kinetic" },
+            { q: "In pole vaulting, what energy conversion happens when the vaulter plants the pole and it bends?", a: "The vaulter's kinetic energy is converted into elastic potential energy stored in the bent pole." },
+            { q: "During a pole vault, what happens to the elastic potential energy stored in the bent pole?", a: "It is converted back into kinetic energy and gravitational potential energy, lifting the vaulter over the bar." }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let quizQuestions = [];
+        let currentQuizIndex = 0;
+        let score = 0;
+        let quizLocked = false;
+
+        // --- DOM ELEMENTS ---
+        const appContainer = document.getElementById('app-container');
+
+        // --- UTILS ---
+        function renderMath() {
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ]
+                });
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- VIEWS ---
+
+        function renderHome() {
+            appContainer.innerHTML = `
+                <div class="text-center animate-fade-in w-full max-w-2xl">
+                    <h2 class="text-5xl font-bold mb-2 text-white drop-shadow-lg">Science Vocabulary</h2>
+                    <p class="text-xl text-slate-300 mb-12 italic">Energy Forms & Transformations</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Flashcard Card -->
+                        <div onclick="initFlashcards()" class="glass-panel p-8 rounded-2xl hover:bg-white/10 transition-all cursor-pointer group border-t-4 border-cyan-400">
+                            <div class="w-16 h-16 rounded-full bg-cyan-500/20 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-layer-group text-3xl text-cyan-400"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2">Flashcards</h3>
+                            <p class="text-slate-400">Review ${flashcards.length} key terms and concepts with flippable cards.</p>
+                        </div>
+
+                        <!-- Quiz Card -->
+                        <div onclick="initQuiz()" class="glass-panel p-8 rounded-2xl hover:bg-white/10 transition-all cursor-pointer group border-t-4 border-pink-500">
+                            <div class="w-16 h-16 rounded-full bg-pink-500/20 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-clipboard-question text-3xl text-pink-400"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2">Quiz Mode</h3>
+                            <p class="text-slate-400">Test your knowledge with multiple choice questions.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- FLASHCARD LOGIC ---
+
+        function initFlashcards() {
+            currentCardIndex = 0;
+            isFlipped = false;
+            // Shuffle cards initially for better variety
+            // But let's keep original order if user wants to study systematically? 
+            // Let's allow a shuffle button instead.
+            renderFlashcardView();
+        }
+
+        function renderFlashcardView() {
+            const card = flashcards[currentCardIndex];
+            const progress = ((currentCardIndex + 1) / flashcards.length) * 100;
+
+            appContainer.innerHTML = `
+                <div class="w-full max-w-2xl animate-fade-in">
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-700/50 rounded-full h-2.5 mb-6 backdrop-blur-sm">
+                        <div class="bg-cyan-400 h-2.5 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-slate-300 text-lg">Card ${currentCardIndex + 1} / ${flashcards.length}</span>
+                        <button onclick="shuffleCards()" class="text-slate-300 hover:text-white transition-colors" title="Shuffle Deck">
+                            <i class="fa-solid fa-shuffle"></i> Shuffle
+                        </button>
+                    </div>
+
+                    <!-- The Card -->
+                    <div class="perspective-1000 w-full h-80 mb-8">
+                        <div id="flashcard-inner" class="card-inner shadow-2xl" onclick="flipCard()">
+                            
+                            <!-- Front -->
+                            <div class="card-face card-front">
+                                <div class="absolute top-4 left-4 text-slate-400 text-sm uppercase tracking-widest font-bold">Question</div>
+                                <h3 class="text-3xl font-bold text-slate-800 px-4 leading-tight">${card.q}</h3>
+                                <div class="absolute bottom-4 text-slate-400 text-sm animate-pulse">Tap to flip</div>
+                            </div>
+
+                            <!-- Back -->
+                            <div class="card-face card-back">
+                                <div class="absolute top-4 left-4 text-white/60 text-sm uppercase tracking-widest font-bold">Answer</div>
+                                <p class="text-2xl font-medium px-4 leading-relaxed">${card.a}</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="flex justify-center gap-6">
+                        <button onclick="prevCard()" class="w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-xl transition-all hover:scale-105 active:scale-95">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <button onclick="flipCard()" class="px-8 py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 font-bold tracking-wide shadow-lg hover:shadow-indigo-500/50 transition-all transform hover:-translate-y-1">
+                            Flip Card
+                        </button>
+                        <button onclick="nextCard()" class="w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-xl transition-all hover:scale-105 active:scale-95">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            renderMath();
+        }
+
+        function flipCard() {
+            const inner = document.getElementById('flashcard-inner');
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                inner.classList.add('is-flipped');
+            } else {
+                inner.classList.remove('is-flipped');
+            }
+        }
+
+        function nextCard() {
+            if (currentCardIndex < flashcards.length - 1) {
+                currentCardIndex++;
+                isFlipped = false;
+                renderFlashcardView();
+            } else {
+                // Loop back to start? Or show finish? Let's loop for now.
+                currentCardIndex = 0;
+                isFlipped = false;
+                renderFlashcardView();
+            }
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                isFlipped = false;
+                renderFlashcardView();
+            }
+        }
+
+        function shuffleCards() {
+            shuffleArray(flashcards);
+            currentCardIndex = 0;
+            isFlipped = false;
+            renderFlashcardView();
+        }
+
+
+        // --- QUIZ LOGIC ---
+
+        function initQuiz() {
+            // Generate Quiz Questions
+            // For each flashcard, create a question object with 1 correct and 3 wrong answers
+            quizQuestions = flashcards.map((card, index) => {
+                // Get all answers except current one
+                const otherAnswers = flashcards
+                    .filter((_, i) => i !== index)
+                    .map(c => c.a);
+                
+                // Shuffle other answers and pick 3
+                const wrongOptions = shuffleArray(otherAnswers).slice(0, 3);
+                
+                // Combine and shuffle all options
+                const options = shuffleArray([card.a, ...wrongOptions]);
+                
+                return {
+                    q: card.q,
+                    correct: card.a,
+                    options: options
+                };
+            });
+
+            // Randomize question order
+            shuffleArray(quizQuestions);
+            // Limit to 10 questions for a session or use all? Let's use 10 for better UX
+            quizQuestions = quizQuestions.slice(0, 10);
+            
+            currentQuizIndex = 0;
+            score = 0;
+            quizLocked = false;
+            renderQuizView();
+        }
+
+        function renderQuizView() {
+            const question = quizQuestions[currentQuizIndex];
+            const progress = ((currentQuizIndex) / quizQuestions.length) * 100;
+
+            let optionsHTML = '';
+            question.options.forEach((opt, idx) => {
+                optionsHTML += `
+                    <button onclick="checkAnswer(this, '${opt.replace(/'/g, "\\'")}')" 
+                        class="answer-btn w-full text-left p-4 rounded-xl bg-white/5 border border-white/10 hover:border-white/30 mb-3 text-lg relative group">
+                        <span class="inline-block w-8 h-8 rounded-full bg-white/10 text-center leading-8 mr-3 text-sm font-bold opacity-70 group-hover:bg-white/20">${String.fromCharCode(65 + idx)}</span>
+                        ${opt}
+                    </button>
+                `;
+            });
+
+            appContainer.innerHTML = `
+                <div class="w-full max-w-2xl animate-fade-in">
+                    <!-- Header Stats -->
+                    <div class="flex justify-between items-end mb-4">
+                        <span class="text-2xl font-bold text-white">Question ${currentQuizIndex + 1}<span class="text-slate-400 text-lg">/${quizQuestions.length}</span></span>
+                        <span class="text-emerald-400 font-bold text-xl">Score: ${score}</span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-700/50 rounded-full h-2 mb-8 backdrop-blur-sm">
+                        <div class="bg-gradient-to-r from-emerald-400 to-cyan-500 h-2 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="glass-panel p-8 rounded-2xl mb-6 border-l-4 border-yellow-400">
+                        <h3 class="text-2xl font-bold text-white leading-relaxed">${question.q}</h3>
+                    </div>
+
+                    <!-- Options -->
+                    <div id="quiz-options" class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+
+                    <!-- Next Button (Hidden initially) -->
+                    <div id="quiz-controls" class="mt-6 text-right hidden">
+                         <button onclick="nextQuizQuestion()" class="px-8 py-3 rounded-full bg-white text-indigo-900 font-bold hover:bg-slate-200 transition-colors shadow-lg">
+                            ${currentQuizIndex === quizQuestions.length - 1 ? 'Finish Quiz' : 'Next Question'} <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            renderMath();
+        }
+
+        function checkAnswer(btn, selectedAnswer) {
+            if (quizLocked) return;
+            quizLocked = true;
+
+            const question = quizQuestions[currentQuizIndex];
+            const isCorrect = selectedAnswer === question.correct;
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            if (isCorrect) {
+                score++;
+                btn.classList.add('correct');
+                btn.innerHTML += `<i class="fa-solid fa-check absolute right-4 top-1/2 transform -translate-y-1/2 text-xl"></i>`;
+            } else {
+                btn.classList.add('wrong');
+                btn.innerHTML += `<i class="fa-solid fa-xmark absolute right-4 top-1/2 transform -translate-y-1/2 text-xl"></i>`;
+                
+                // Highlight correct answer
+                buttons.forEach(b => {
+                    if (b.textContent.includes(question.correct)) {
+                        b.classList.add('correct');
+                        b.style.opacity = '1';
+                    }
+                });
+            }
+
+            // Dim other options
+            buttons.forEach(b => {
+                if (b !== btn && !b.classList.contains('correct')) {
+                    b.style.opacity = '0.5';
+                }
+            });
+
+            // Show Next Button
+            document.getElementById('quiz-controls').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIndex < quizQuestions.length - 1) {
+                currentQuizIndex++;
+                quizLocked = false;
+                renderQuizView();
+            } else {
+                renderQuizResults();
+            }
+        }
+
+        function renderQuizResults() {
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            let message = "";
+            let colorClass = "";
+
+            if (percentage >= 80) {
+                message = "Outstanding! You are an Energy Master!";
+                colorClass = "text-emerald-400";
+            } else if (percentage >= 60) {
+                message = "Good job! Keep practicing.";
+                colorClass = "text-yellow-400";
+            } else {
+                message = "Keep studying! Review the flashcards again.";
+                colorClass = "text-red-400";
+            }
+
+            appContainer.innerHTML = `
+                <div class="w-full max-w-2xl text-center animate-fade-in glass-panel p-10 rounded-3xl border border-white/20">
+                    <div class="mb-6">
+                        <i class="fa-solid fa-trophy text-6xl ${colorClass} mb-4"></i>
+                        <h2 class="text-4xl font-bold text-white mb-2">Quiz Complete!</h2>
+                        <p class="text-slate-300 text-xl">${message}</p>
+                    </div>
+
+                    <div class="text-6xl font-black ${colorClass} mb-8 drop-shadow-lg">
+                        ${score} <span class="text-3xl text-slate-500">/ ${quizQuestions.length}</span>
+                    </div>
+                    
+                    <div class="w-full bg-slate-800 rounded-full h-4 mb-10 overflow-hidden">
+                        <div class="h-full ${percentage >= 80 ? 'bg-emerald-500' : (percentage >= 60 ? 'bg-yellow-500' : 'bg-red-500')} transition-all duration-1000" style="width: ${percentage}%"></div>
+                    </div>
+
+                    <div class="flex justify-center gap-4">
+                        <button onclick="initQuiz()" class="px-8 py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all hover:scale-105">
+                            Try Again
+                        </button>
+                        <button onclick="renderHome()" class="px-8 py-3 rounded-full bg-transparent border border-white/30 hover:bg-white/10 text-white font-bold transition-all">
+                            Back to Home
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchMode(mode) {
+            if (mode === 'home') renderHome();
+            if (mode === 'help') renderHelp();
+        }
+
+        function renderHelp() {
+            appContainer.innerHTML = `
+                <div class="max-w-2xl glass-panel p-8 rounded-2xl animate-fade-in">
+                    <h2 class="text-3xl font-bold mb-4 border-b border-white/20 pb-2">How to Use</h2>
+                    <ul class="space-y-4 text-lg text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-layer-group mt-1 text-cyan-400"></i>
+                            <div>
+                                <strong class="text-white">Flashcards:</strong> Tap any card to flip it and reveal the answer. Use the arrows to navigate through the deck.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-clipboard-question mt-1 text-pink-400"></i>
+                            <div>
+                                <strong class="text-white">Quiz Mode:</strong> Challenge yourself with 10 random questions. Select the best answer. Green means correct, Red means incorrect.
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="mt-8 text-center">
+                        <button onclick="renderHome()" class="px-6 py-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors">Close</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- INIT ---
+        window.addEventListener('load', () => {
+            renderHome();
+        });
+
+    </script>
+</body>
+</html>
